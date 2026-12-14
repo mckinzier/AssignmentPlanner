@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const API = 'http://localhost:5000/api/assignments';
+const API = 'https://assignment-planner-api-362039929257.us-central1.run.app/api/assignments';
 
 const emptyForm = {
   title: '',
