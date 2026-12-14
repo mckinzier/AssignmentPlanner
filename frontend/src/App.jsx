@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 
 const API = 'https://assignment-planner-api-362039929257.us-central1.run.app/api/assignments';
@@ -15,6 +16,7 @@ function App() {
   const [editingId, setEditingId] = useState(null);
   const [classFilter, setClassFilter] = useState('All');
   const [sortBy, setSortBy] = useState('dueDate');
+  const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState('');
 
   // Load assignments from the backend.
@@ -139,9 +141,18 @@ function App() {
 
   // Filter and sort assignments.
   const displayedAssignments = assignments
-    .filter(item =>
-      classFilter === 'All' || item.className === classFilter
-    )
+    .filter(item => {
+      const matchesClass =
+        classFilter === 'All' || item.className === classFilter;
+
+      const searchText = searchQuery.trim().toLowerCase();
+
+      const matchesSearch =
+        item.title.toLowerCase().includes(searchText) ||
+        item.className.toLowerCase().includes(searchText);
+
+      return matchesClass && matchesSearch;
+    })
     .sort((a, b) => {
       if (sortBy === 'priority') {
         const priorityOrder = { High: 1, Medium: 2, Low: 3 };
@@ -246,6 +257,16 @@ function App() {
 
         <div className="filters">
           <label>
+            Search:
+            <input
+              type="search"
+              placeholder="Search assignments or classes..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+            />
+          </label>
+
+          <label>
             Class:
             <select
               value={classFilter}
@@ -272,7 +293,11 @@ function App() {
         </div>
 
         {displayedAssignments.length === 0 ? (
-          <p className="empty-message">No assignments yet. Add one above!</p>
+          <p className="empty-message">
+            {searchQuery.trim() || classFilter !== 'All'
+              ? 'No assignments match your search or filters.'
+              : 'No assignments yet. Add one above!'}
+          </p>
         ) : (
           displayedAssignments.map(item => (
             <article className="assignment" key={item.id}>
